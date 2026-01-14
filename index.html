@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Syllabus planner(11th)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(120deg, #c6e0ff 0%, #e8d9ff 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px #0001;
+    padding: 32px 32px 28px 32px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 40px 0;
+  }
+  h1 {
+    text-align: center;
+    color: #5b5fc7;
+    font-size: 2.2em;
+    margin-bottom: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .toggle-btn {
+    display: block;
+    margin: 0 auto 18px auto;
+    background: linear-gradient(90deg, #5be6b9 0%, #5b9be6 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #5b9be622;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toggle-btn:hover {
+    background: linear-gradient(90deg, #4ad1a9 0%, #4a8cd1 100%);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .toolbar[hidden] {
+    display: none;
+  }
+  .subject-select {
+    min-width: 130px;
+    font-size: 1em;
+    border-radius: 8px;
+    border: 1.5px solid #b1b7f7;
+    padding: 7px 12px;
+    margin-right: 6px;
+    background: #f3f5ff;
+    color: #5b5fc7;
+    font-weight: 600;
+  }
+  .btn {
+    background: linear-gradient(90deg, #5be6b9 0%, #5b9be6 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 18px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #5b9be622;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn.delete {
+    background: linear-gradient(90deg, #ffbaba 0%, #ff7b7b 100%);
+    color: #a00;
+  }
+  .planner-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f8faff;
+    margin-top: 18px;
+    box-shadow: 0 2px 16px #5b9be622;
+  }
+  .planner-table th,
+  .planner-table td {
+    padding: 13px 8px;
+    text-align: center;
+    font-size: 1.05em;
+    border: none;
+  }
+  .planner-table th {
+    background: #e8f0ff;
+    color: #5b5fc7;
+    font-weight: bold;
+    border-bottom: 3px solid #c6e0ff;
+  }
+  .planner-table th:first-child {
+    background: #f3f5ff;
+    color: #2e7d6b;
+    border-bottom: 3px solid #c6e0ff;
+  }
+  .planner-table td:first-child {
+    background: #f3f5ff;
+    color: #2e7d6b;
+    font-weight: bold;
+  }
+  .planner-table td {
+    background: #fff;
+    border-bottom: 1.5px solid #e0e0e0;
+    border-right: 1.5px solid #e0e0e0;
+    transition: background 0.15s;
+  }
+  .planner-table td:last-child, .planner-table th:last-child {
+    border-right: none;
+  }
+  .planner-table tr:last-child td {
+    border-bottom: none;
+  }
+  .planner-table .tick {
+    color: #43a047;
+    font-size: 1.5em;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .planner-table .cross {
+    color: #e53935;
+    font-size: 1.5em;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .planner-table .empty {
+    cursor: pointer;
+    height: 1.5em;
+  }
+  .edit-input {
+    width: 92%;
+    background: #f3f5ff;
+    color: #5b5fc7;
+    border: 1.5px solid #b1b7f7;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 1em;
+    font-weight: 600;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    box-shadow: 0 1px 4px #b1b7f722;
+  }
+  .edit-input:focus {
+    background: #fff;
+    outline: none;
+    color: #222;
+    border-color: #5b9be6;
+  }
+  .row-action, .col-action {
+    cursor: pointer;
+    color: #e53935;
+    font-size: 1.1em;
+    margin-left: 4px;
+    background: none;
+    border: none;
+  }
+  .row-action:hover, .col-action:hover { color: #b71c1c; }
+  @media (max-width: 900px) {
+    .card { padding: 10px 2px; }
+    .planner-table th, .planner-table td { padding: 6px 2px; font-size: 0.95em; }
+    h1 { font-size: 1.2em;}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Syllabus planner(11th)</h1>	
+  <button id="toggleToolbarBtn" class="toggle-btn" aria-pressed="true" aria-label="Show or hide controls">Hide Controls</button>
+  <div class="toolbar" id="toolbar">
+    <select id="subjectSelect" class="subject-select" aria-label="Select Subject"></select>
+    <button class="btn" id="addSubjectBtn" title="Add Subject">+ Subject</button>
+    <button class="btn delete" id="deleteSubjectBtn" title="Delete Subject">× Subject</button>
+    <button class="btn" id="addRowBtn" title="Add Topic">+ Topic</button>
+    <button class="btn" id="addColBtn" title="Add Column">+ Column</button>
+  </div>
+  <div id="tableHolder"></div>
+</div>
+<script>
+  const STORAGE_KEY = "syllabusPlanner(11th)Pastel_v2";
+  const defaultSubjects = [
+    { name: "Mathematics", topics: ["Algebra", "Geometry"], columns: ["Lecture", "Homework"], table: [[0,0],[0,0]] }
+  ];
+
+  let data = null;
+
+  function loadData() {
+    try {
+      data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.subjects) || data.subjects.length === 0) {
+      data = {
+        subjects: JSON.parse(JSON.stringify(defaultSubjects)),
+        activeSubject: 0
+      };
+    }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function renderSubjectsDropdown() {
+    const sel = document.getElementById("subjectSelect");
+    sel.innerHTML = "";
+    data.subjects.forEach((s, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = s.name;
+      sel.appendChild(opt);
+    });
+    sel.value = data.activeSubject;
+    sel.onchange = function() {
+      data.activeSubject = parseInt(sel.value, 10);
+      save();
+      renderAll();
+    };
+  }
+
+  function renderTable() {
+    const s = data.subjects[data.activeSubject];
+    if (!s) return;
+    let html = `<table class="planner-table" role="grid" aria-label="Syllabus Table"><thead><tr><th contenteditable="true" spellcheck="false" onblur="editSubjectName(this)" scope="col">${s.name}</th>`;
+    s.columns.forEach((col, j) => {
+      html += `<th scope="col">
+          <input class="edit-input" value="${col}" onblur="editColHeader(${j},this)" aria-label="Edit column name" />
+          <button class="col-action" title="Delete column" aria-label="Delete column" onclick="deleteCol(${j})">&times;</button>
+      </th>`;
+    });
+    html += "</tr></thead><tbody>";
+
+    s.topics.forEach((row, i) => {
+      html += `<tr>
+          <td>
+              <input class="edit-input" value="${row}" onblur="editRowHeader(${i},this)" aria-label="Edit topic name" />
+              <button class="row-action" title="Delete row" aria-label="Delete topic" onclick="deleteRow(${i})">&times;</button>
+          </td>`;
+      s.columns.forEach((col, j) => {
+        let val = s.table[i][j];
+        let cellClass = val === 1 ? "tick" : val === 2 ? "cross" : "empty";
+        let cellContent = val === 1 ? "✔️" : val === 2 ? "❌" : "";
+        html += `<td class="${cellClass}" onclick="toggleCell(${i},${j})" role="gridcell" aria-checked="${val === 1 ? 'true' : 'false'}" tabindex="0">${cellContent}</td>`;
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    document.getElementById("tableHolder").innerHTML = html;
+  }
+
+  window.toggleCell = function(i, j) {
+    const s = data.subjects[data.activeSubject];
+    s.table[i][j] = (s.table[i][j] + 1) % 3; // cycle 0,1,2
+    save();
+    renderTable();
+  };
+  window.editColHeader = function(j, el) {
+    const s = data.subjects[data.activeSubject];
+    s.columns[j] = el.value;
+    save();
+    renderTable();
+  };
+  window.editRowHeader = function(i, el) {
+    const s = data.subjects[data.activeSubject];
+    s.topics[i] = el.value;
+    save();
+    renderTable();
+  };
+  window.editSubjectName = function(el) {
+    const s = data.subjects[data.activeSubject];
+    let val = el.innerText.trim();
+    if (val) s.name = val;
+    save();
+    renderSubjectsDropdown();
+  };
+  window.deleteRow = function(i) {
+    const s = data.subjects[data.activeSubject];
+    if (s.topics.length <= 1) return alert("At least one topic required");
+    s.topics.splice(i, 1);
+    s.table.splice(i, 1);
+    save();
+    renderTable();
+  };
+  window.deleteCol = function(j) {
+    const s = data.subjects[data.activeSubject];
+    if (s.columns.length <= 1) return alert("At least one column required");
+    s.columns.splice(j, 1);
+    s.table.forEach(row => row.splice(j, 1));
+    save();
+    renderTable();
+  };
+
+  document.getElementById("addRowBtn").onclick = function() {
+    const s = data.subjects[data.activeSubject];
+    s.topics.push("");
+    s.table.push(Array(s.columns.length).fill(0));
+    save();
+    renderTable();
+  };
+  document.getElementById("addColBtn").onclick = function() {
+    const s = data.subjects[data.activeSubject];
+    s.columns.push("");
+    s.table.forEach(row => row.push(0));
+    save();
+    renderTable();
+  };
+  document.getElementById("addSubjectBtn").onclick = function() {
+    const name = prompt("Enter new subject name:");
+    if (name && name.trim()) {
+      data.subjects.push({
+        name: name.trim(),
+        topics: ["Topic 1"],
+        columns: ["Step 1"],
+        table: [[0]]
+      });
+      data.activeSubject = data.subjects.length - 1;
+      save();
+      renderAll();
+    }
+  };
+  document.getElementById("deleteSubjectBtn").onclick = function() {
+    if (data.subjects.length <= 1) return alert("At least one subject required!");
+    const s = data.subjects[data.activeSubject];
+    if (confirm("Delete subject '" + s.name + "'?")) {
+      data.subjects.splice(data.activeSubject, 1);
+      if (data.activeSubject >= data.subjects.length) data.activeSubject = 0;
+      save();
+      renderAll();
+    }
+  };
+
+  // Toggle toolbar visibility
+  const toggleBtn = document.getElementById('toggleToolbarBtn');
+  const toolbar = document.getElementById('toolbar');
+  toggleBtn.addEventListener('click', () => {
+    if (toolbar.hasAttribute('hidden')) {
+      toolbar.removeAttribute('hidden');
+      toggleBtn.textContent = 'Hide Controls';
+      toggleBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      toolbar.setAttribute('hidden', '');
+      toggleBtn.textContent = 'Show Controls';
+      toggleBtn.setAttribute('aria-pressed', 'false');
+    }
+  });
+
+  function renderAll() {
+    renderSubjectsDropdown();
+    renderTable();
+  }
+  loadData();
+  renderAll();
+</script>
+</body>
+</html>
+
